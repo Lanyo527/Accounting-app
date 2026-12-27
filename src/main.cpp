@@ -4,5 +4,8 @@
 #include "../lib/windowsAPI.h"
 
 int main() {
+    //讀取
+    //寫入
+    
     return runWindow();
 }

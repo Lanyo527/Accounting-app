@@ -5,7 +5,7 @@
 /* This is where all the input to the window goes to */
 LRESULT CALLBACK WndProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam) {
     switch (Message) {
-        case WM_CREATE:
+        case WM_CREATE://button and static text
             CreateWindowExA(
                 0, "STATIC", "budget system",
                 WS_CHILD | WS_VISIBLE,
@@ -20,6 +20,11 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam) 
                 hwnd, (HMENU)ID_BUTTON_ADD,
                 GetModuleHandleA(nullptr), nullptr
             );
+            return 0;
+        case WM_COMMAND:
+            if (LOWORD(wParam) == ID_BUTTON_ADD) {
+                MessageBoxA(hwnd, "按鈕已按下", "訊息", MB_OK);
+            }
             return 0;
         case WM_DESTROY:
             PostQuitMessage(0);
