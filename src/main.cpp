@@ -1,8 +1,8 @@
-/* Created: 2026-12-27 13:33:59 */
+#include <stdio.h>
+#include <stdlib.h>
 
-/*start your code here*/
-#include <iostream>
-int main(int argc, char* argv[]){
-    std::cout<<"Hello world";
-    return 0;
+#include "../lib/windowsAPI.h"
+
+int main() {
+    return runWindow();
 }
