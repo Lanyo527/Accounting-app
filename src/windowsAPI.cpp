@@ -5,8 +5,8 @@
 #include <cstring>
 
 namespace {
-constexpr int ID_AMOUNT_INPUT = 1001; 
-constexpr int ID_SAVE_RECORD = 1002;
+constexpr int ID_AMOUNT_INPUT = 1001;
+constexpr int ID_SAVE_RECORD = 1002; 
 
 HWND amountInput = nullptr;
 HWND balanceLabel = nullptr;
