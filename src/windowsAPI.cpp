@@ -39,6 +39,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
                 WS_CHILD | WS_VISIBLE,
                 20, 60, 240, 30,
                 hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
+            
             //CreateWindowExW( //新增收支
             CreateWindowExW(
                 0, L"STATIC", L"金額：收入輸入正數，支出輸入負數",
