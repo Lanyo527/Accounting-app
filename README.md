@@ -5,7 +5,7 @@
 ## 程式架構
 
 ```text
-main.cpp 啟動視窗
+main.cpp 啟動視窗 
 → windowsAPI.cpp 接收使用者輸入與按鈕事件
 → app.cpp 判斷狀態並呼叫 accounting.cpp
 → accounting.cpp 計算結餘並回傳數字
