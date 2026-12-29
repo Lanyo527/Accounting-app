@@ -3,6 +3,7 @@
 
 #include "accounting.h"
 
+
 enum class AppState {
     MainMenu,
     AddForm
