@@ -3,13 +3,16 @@
 
 #include <cwchar>
 #include <cstring>
+#include <exception>
 
 namespace {
 constexpr int ID_AMOUNT_INPUT = 1001; 
 constexpr int ID_SAVE_RECORD = 1002;
+constexpr int ID_RECORD_LIST = 1003;
 
 HWND amountInput = nullptr;
 HWND balanceLabel = nullptr;
+HWND recordList = nullptr;
 
 void redrawBalance(double total) {
     if (balanceLabel == nullptr) {
@@ -23,6 +26,39 @@ void redrawBalance(double total) {
 
 Account account("Personal");
 AppController appController(account, redrawBalance);
+
+void appendRecordRow(const AccountingRecord& record) {
+    if (recordList == nullptr) {
+        return;
+    }
+
+    const int dateLength = MultiByteToWideChar(
+        CP_UTF8, 0, record.date.c_str(), -1, nullptr, 0);
+    if (dateLength <= 0) {
+        return;
+    }
+
+    std::wstring date(static_cast<std::size_t>(dateLength), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, record.date.c_str(), -1, date.data(), dateLength);
+    date.pop_back(); // Remove the null terminator included by the conversion call.
+
+    wchar_t amountText[64] = {};
+    std::swprintf(amountText, sizeof(amountText) / sizeof(amountText[0]),
+                  L"  $%+.2f", record.amount);
+    const std::wstring row = date + amountText;
+    const LRESULT index = SendMessageW(
+        recordList, LB_INSERTSTRING, 0, reinterpret_cast<LPARAM>(row.c_str()));
+    if (index != LB_ERR && index != LB_ERRSPACE) {
+        SendMessageW(recordList, LB_SETTOPINDEX, 0, 0);
+    }
+}
+
+void redrawRecordHistory() {
+    const auto& records = account.records();
+    for (auto record = records.rbegin(); record != records.rend(); ++record) {
+        appendRecordRow(*record);
+    }
+}
 }
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
@@ -61,7 +97,21 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
                 hwnd, reinterpret_cast<HMENU>(ID_SAVE_RECORD),
                 GetModuleHandleW(nullptr), nullptr);
 
+            CreateWindowExW(
+                0, L"STATIC", L"收支紀錄",
+                WS_CHILD | WS_VISIBLE,
+                20, 175, 200, 25,
+                hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
+
+            recordList = CreateWindowExW(
+                WS_EX_CLIENTEDGE, L"LISTBOX", L"",
+                WS_CHILD | WS_VISIBLE | WS_VSCROLL | LBS_NOINTEGRALHEIGHT,
+                20, 200, 520, 520,
+                hwnd, reinterpret_cast<HMENU>(ID_RECORD_LIST),
+                GetModuleHandleW(nullptr), nullptr);
+
             redrawBalance(account.calculateTotal());
+            redrawRecordHistory();
             return 0;
 
         case WM_COMMAND:
@@ -76,8 +126,14 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
                     return 0;
                 }
 
-                appController.handle(AppEvent::SaveRecord, amount);
-                SetWindowTextW(amountInput, L"");
+                try {
+                    appController.handle(AppEvent::SaveRecord, amount);
+                    appendRecordRow(account.records().front());
+                    SetWindowTextW(amountInput, L"");
+                } catch (const std::exception&) {
+                    MessageBoxW(hwnd, L"記帳資料無法讀取或儲存，請檢查資料檔與程式資料夾權限。",
+                                L"儲存失敗", MB_OK | MB_ICONERROR);
+                }
             }
             return 0;
 

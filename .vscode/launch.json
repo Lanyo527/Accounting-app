@@ -5,14 +5,14 @@
             "name": "Debug C++ (External Console)",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/main.exe",
+            "program": "${workspaceFolder}/build/main_latest.exe",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
             "environment": [],
             "externalConsole": false,
             "MIMode": "gdb",
-            "miDebuggerPath": "C:/mingw-w64/bin/gdb.exe",
+            "miDebuggerPath": "gdb",
             "preLaunchTask": "build cpp"
         }
     ]
