@@ -9,7 +9,7 @@ void AppController::handle(AppEvent event, double amount) {
             if (event == AppEvent::ClickAdd) {
                 currentState_ = AppState::AddForm;
             }
-            break;
+            break; 
 
         case AppState::AddForm:
             if (event == AppEvent::SaveRecord) {
