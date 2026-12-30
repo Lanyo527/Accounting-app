@@ -75,6 +75,7 @@ void showControl(HWND control, bool visible) {
     ShowWindow(control, visible ? SW_SHOW : SW_HIDE);
 }
 
+
 Account account("Personal");
 void redrawApp();
 AppController appController(account, redrawApp);
@@ -85,16 +86,16 @@ void redrawApp() {
     wchar_t text[160];
 
     std::swprintf(text, sizeof(text) / sizeof(text[0]),
-                  L"本日收入：%.2f    本日支出：%.2f",
+                  L"本日收入：$%.2f    本日支出：$%.2f",
                   today.income, today.expenses);
     setText(todaySummaryLabel, text);
 
     std::swprintf(text, sizeof(text) / sizeof(text[0]),
-                  L"本月收入：%.2f    本月支出：%.2f",
+                  L"本月收入：$%.2f    本月支出：$%.2f",
                   month.income, month.expenses);
     setText(monthSummaryLabel, text);
 
-    std::swprintf(text, sizeof(text) / sizeof(text[0]), L"目前結餘：%.2f",
+    std::swprintf(text, sizeof(text) / sizeof(text[0]), L"目前結餘：$%.2f",
                   account.calculateTotal());
     setText(balanceLabel, text);
 
@@ -102,8 +103,8 @@ void redrawApp() {
     for (const AccountingRecord& record : account.records()) {
         wchar_t amount[48];
         std::swprintf(amount, sizeof(amount) / sizeof(amount[0]), L"%+.2f", record.amount);
-        const std::wstring row = toWide(record.date) + L" | " + toWide(record.item) +
-                                 L" | " + amount + L" | " + toWide(record.note);
+        const std::wstring row = toWide(record.date) + L" |  品項: " + toWide(record.item) +
+            L"  |  $ " + amount + L"  |  : " + toWide(record.note);
         SendMessageW(recordList, LB_ADDSTRING, 0,
                      reinterpret_cast<LPARAM>(row.c_str()));
     }
@@ -215,28 +216,28 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
             formTitle = CreateWindowExW(
                 0, L"STATIC", L"", WS_CHILD,
                 20, 20, 300, 28, hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
-            dateLabel = CreateWindowExW(0, L"STATIC", L"日期（YYYY/MM/DD）", WS_CHILD,
-                20, 65, 150, 24, hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
+            dateLabel = CreateWindowExW(0, L"STATIC", L"日期\n（YYYY/MM/DD）", WS_CHILD,
+                20, 65, 150, 48, hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
             dateInput = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
-                WS_CHILD | ES_AUTOHSCROLL, 180, 62, 220, 28, hwnd,
+                WS_CHILD | ES_AUTOHSCROLL, 180, 65, 360, 28, hwnd,
                 reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_DATE_INPUT)),
                 GetModuleHandleW(nullptr), nullptr);
             itemLabel = CreateWindowExW(0, L"STATIC", L"品項", WS_CHILD,
-                20, 105, 150, 24, hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
+                20, 120, 150, 24, hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
             itemInput = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
-                WS_CHILD | ES_AUTOHSCROLL, 180, 102, 360, 28, hwnd,
+                WS_CHILD | ES_AUTOHSCROLL, 180, 120 , 360, 28, hwnd,
                 reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_ITEM_INPUT)),
                 GetModuleHandleW(nullptr), nullptr);
-            amountLabel = CreateWindowExW(0, L"STATIC", L"金額（支出請輸入負數）", WS_CHILD,
-                20, 145, 150, 24, hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
+            amountLabel = CreateWindowExW(0, L"STATIC", L"金額\n支出請輸入負數", WS_CHILD,
+                20, 150, 150, 48, hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
             amountInput = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
-                WS_CHILD | ES_AUTOHSCROLL, 180, 142, 220, 28, hwnd,
+                WS_CHILD | ES_AUTOHSCROLL, 180, 150, 360, 28, hwnd,
                 reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_AMOUNT_INPUT)),
                 GetModuleHandleW(nullptr), nullptr);
             noteLabel = CreateWindowExW(0, L"STATIC", L"備註", WS_CHILD,
-                20, 185, 150, 24, hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
+                20, 200, 150, 24, hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
             noteInput = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
-                WS_CHILD | ES_AUTOHSCROLL, 180, 182, 500, 28, hwnd,
+                WS_CHILD | ES_AUTOHSCROLL, 180, 200, 360, 28, hwnd,
                 reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_NOTE_INPUT)),
                 GetModuleHandleW(nullptr), nullptr);
             saveButton = CreateWindowExW(0, L"BUTTON", L"儲存", WS_CHILD | BS_PUSHBUTTON,
