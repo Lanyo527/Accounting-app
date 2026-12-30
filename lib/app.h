@@ -3,30 +3,47 @@
 
 #include "accounting.h"
 
+#include <cstddef>
+#include <string>
+
+struct RecordInput {
+    std::string date;
+    std::string item;
+    double amount = 0.0;
+    std::string note;
+};
+
 enum class AppState {
-    MainMenu,
-    AddForm
+    RecordList,
+    AddForm,
+    EditForm
 };
 
 enum class AppEvent {
-    ClickAdd,
+    OpenAdd,
+    OpenEdit,
+    DeleteRecord,
     SaveRecord,
-    ClickBack
+    Cancel
 };
 
-using BalanceChangedCallback = void (*)(double);
+using AppChangedCallback = void (*)();
 
 class AppController {
 public:
-    AppController(Account& account, BalanceChangedCallback redrawBalance);
+    AppController(Account& account, AppChangedCallback redrawApp);
 
-    void handle(AppEvent event, double amount = 0.0);
+    void handle(AppEvent event, std::size_t recordIndex = 0,
+                const RecordInput& input = RecordInput{});
     AppState state() const;
+    const Account& account() const;
+    const AccountingRecord* selectedRecord() const;
 
 private:
     Account& account_;
-    BalanceChangedCallback redrawBalance_;
-    AppState currentState_ = AppState::AddForm;
+    AppChangedCallback redrawApp_;
+    AppState currentState_ = AppState::RecordList;
+    std::size_t selectedIndex_ = 0;
 };
 
 #endif
