@@ -10,7 +10,7 @@ struct RecordInput {
     std::string date;
     std::string item;
     double amount = 0.0;
-    std::string note;
+    std::string note; 
 };
 
 enum class AppState {
