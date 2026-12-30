@@ -1,50 +1,64 @@
 #include "../lib/app.h"
-#include <iostream>
-#include <chrono>
 
-int getday() {
-    auto now = std::chrono::system_clock::now();
-    std::time_t now_time = std::chrono::system_clock::to_time_t(now);
-    std::tm* local_time = std::localtime(&now_time);
-    return local_time->tm_mday;
-}
-int getmonth() {
-    auto now = std::chrono::system_clock::now();
-    std::time_t now_time = std::chrono::system_clock::to_time_t(now);
-    std::tm* local_time = std::localtime(&now_time);
-    return local_time->tm_mon + 1; // tm_mon is zero-based
-}
-int getyear() {
-    auto now = std::chrono::system_clock::now();
-    std::time_t now_time = std::chrono::system_clock::to_time_t(now);
-    std::tm* local_time = std::localtime(&now_time);
-    return local_time->tm_year + 1900; // tm_year is years since 1900
-}
+#include <stdexcept>
 
-AppController::AppController(Account& account, BalanceChangedCallback redrawBalance)
-    : account_(account), redrawBalance_(redrawBalance) {}
+AppController::AppController(Account& account, AppChangedCallback redrawApp)
+    : account_(account), redrawApp_(redrawApp) {}
 
-void AppController::handle(AppEvent event, double amount) {
-    switch (currentState_) {
-        case AppState::MainMenu:
-            if (event == AppEvent::ClickAdd) {
-                currentState_ = AppState::AddForm;
+void AppController::handle(AppEvent event, std::size_t recordIndex,
+                           const RecordInput& input) {
+    switch (event) {
+        case AppEvent::OpenAdd:
+            currentState_ = AppState::AddForm;
+            if (redrawApp_ != nullptr) redrawApp_();
+            return;
+
+        case AppEvent::OpenEdit:
+            if (recordIndex >= account_.records().size()) {
+                throw std::out_of_range("Select a record to edit.");
             }
-            break;
+            selectedIndex_ = recordIndex;
+            currentState_ = AppState::EditForm;
+            if (redrawApp_ != nullptr) redrawApp_();
+            return;
 
-        case AppState::AddForm:
-            if (event == AppEvent::SaveRecord) {
+        case AppEvent::DeleteRecord:
+            account_.deleteRecord(recordIndex);
+            currentState_ = AppState::RecordList;
+            if (redrawApp_ != nullptr) redrawApp_();
+            return;
 
-                account_.addRecord(amount);
-                redrawBalance_(account_.calculateTotal());
-                account_.newRecord("Record", amount, {getday(), getmonth(), getyear()}, "Added from AddForm");
-            } else if (event == AppEvent::ClickBack) {
-                currentState_ = AppState::MainMenu;
+        case AppEvent::SaveRecord:
+            if (currentState_ == AppState::AddForm) {
+                account_.addRecord(input.amount, input.item, input.note);
+            } else if (currentState_ == AppState::EditForm) {
+                account_.updateRecord(selectedIndex_, input.date, input.amount,
+                                      input.item, input.note);
+            } else {
+                throw std::logic_error("There is no open record form.");
             }
-            break;
+            currentState_ = AppState::RecordList;
+            if (redrawApp_ != nullptr) redrawApp_();
+            return;
+
+        case AppEvent::Cancel:
+            currentState_ = AppState::RecordList;
+            if (redrawApp_ != nullptr) redrawApp_();
+            return;
     }
 }
 
 AppState AppController::state() const {
     return currentState_;
+}
+
+const Account& AppController::account() const {
+    return account_;
+}
+
+const AccountingRecord* AppController::selectedRecord() const {
+    if (currentState_ != AppState::EditForm || selectedIndex_ >= account_.records().size()) {
+        return nullptr;
+    }
+    return &account_.records()[selectedIndex_];
 }

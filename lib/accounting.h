@@ -5,33 +5,42 @@
 #include <string>
 #include <vector>
 
-struct Date {
-    int day;
-    int month;
-    int year;
+struct AccountingRecord {
+    std::string date;
+    std::string item;
+    double amount;
+    std::string note;
 };
 
-struct bill {
-    std::string name;
-    double amount;
-    Date date;
-    std::string description;
+struct PeriodTotals {
+    double income = 0.0;
+    double expenses = 0.0;
 };
+
 class Account {
 public:
     explicit Account(const char* name);
 
-    void addRecord(double amount);
+    void addRecord(double amount, const std::string& item, const std::string& note);
+    void updateRecord(std::size_t index, const std::string& date, double amount,
+                      const std::string& item, const std::string& note);
+    void deleteRecord(std::size_t index);
+
     double calculateTotal() const;
-    double calculateTotalForMonth(int month, int year) const;
-    void addBill(const std::string& name, double amount, const Date& date, const std::string& description);
-    void newRecord(const std::string& name, double amount, const Date& date, const std::string& description);
+    PeriodTotals todayTotals() const;
+    PeriodTotals currentMonthTotals() const;
+    std::string todayDate() const;
+    const std::vector<AccountingRecord>& records() const;
+
 private:
+    bool loadRecords();
+    bool saveRecords() const;
+    bool writeRecords(const std::string& path) const;
+
     std::string name_;
-    std::vector<double> amounts_;
-    std::string description_;
-    std::vector<bill> bills_;
-    FILE* recordFile_;
+    std::vector<AccountingRecord> records_;
+    std::string storagePath_;
+    bool storageReady_ = true;
 };
 
 #endif

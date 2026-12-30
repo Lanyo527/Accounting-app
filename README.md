@@ -27,18 +27,19 @@ main.cpp 啟動視窗
 ## 組員分工
 
 - **115360225 藍謙祐**：主流程、模組整合與錯誤修正
-- **115360242 林榆愷**：記帳資料與計算功能
+- **115360242 林榆豈**：記帳資料與計算功能
 - **115360249 楊禮綱**：Windows API 視窗介面
 
 ## 目前功能與限制
 
-- 輸入正數代表收入，負數代表支出。
-- 按下「儲存收支」後，畫面會更新目前結餘。
-- 目前資料只保存在程式執行期間，關閉程式後不會保留。
+- 可新增收支，輸入品項、金額與備註；正數為收入，負數為支出。
+- 可查看紀錄列表，選取紀錄進入編輯頁修改日期、品項、金額和備註，也可刪除紀錄。
+- 顯示本日與本月的收入、支出，以及目前結餘。
+- 紀錄儲存在 `accounting_records.txt`；舊版資料格式仍可載入。
 
 ## 編譯與執行
 
-需要 Windows、C++17 和 MinGW-w64 `g++`。在專案根目錄開啟 PowerShell：
+需要 Windows、C++17 和 MinGW-w64 `g++`，且 `g++` 與 `gdb` 要加入系統 `PATH`。在專案根目錄開啟 PowerShell：
 
 ```powershell
 g++ -std=c++17 -finput-charset=UTF-8 -g .\src\main.cpp .\src\windowsAPI.cpp .\src\app.cpp .\src\accounting.cpp -o .\build\main.exe
