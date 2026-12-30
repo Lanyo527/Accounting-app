@@ -1,6 +1,7 @@
 #ifndef ACCOUNTING_H
 #define ACCOUNTING_H
-
+#include <windows.h>
+#include <stdio.h>
 #include <string>
 #include <vector>
 

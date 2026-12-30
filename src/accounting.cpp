@@ -1,5 +1,6 @@
 #include "../lib/accounting.h"
-
+#include <stdio.h>
+//
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
