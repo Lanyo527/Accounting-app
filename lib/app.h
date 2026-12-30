@@ -5,7 +5,7 @@
 
 #include <cstddef>
 #include <string>
-
+ 
 struct RecordInput {
     std::string date;
     std::string item;
